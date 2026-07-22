@@ -2692,6 +2692,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     document.getElementById('modal-subtitle').textContent = 'Preencha seus dados e um especialista BlueMetrics entra em contato em até 1 dia útil.';
   }
 
+  // Provedores de e-mail pessoais/gratuitos — bloqueados no cadastro (apenas domínios corporativos).
+  // Mantida em sincronia com api/blocked-email-domains.js.
+  const BLOCKED_EMAIL_DOMAINS = [
+    'gmail.com','googlemail.com',
+    'hotmail.com','hotmail.com.br','outlook.com','outlook.com.br','live.com','live.com.br','msn.com','passport.com',
+    'yahoo.com','yahoo.com.br','ymail.com','rocketmail.com',
+    'icloud.com','me.com','mac.com',
+    'aol.com',
+    'proton.me','protonmail.com','pm.me','tutanota.com','tuta.io',
+    'gmx.com','gmx.net','mail.com','zoho.com','yandex.com','yandex.ru','inbox.com','fastmail.com','hey.com',
+    'bol.com.br','uol.com.br','terra.com.br','ig.com.br','globo.com','globomail.com','oi.com.br','pop.com.br',
+    'superig.com.br','r7.com','itelefonica.com.br','zipmail.com.br','click21.com.br','ibest.com.br','brturbo.com.br',
+  ];
+
+  function isPersonalEmailDomain(email) {
+    if (!email) return false;
+    const domain = email.trim().toLowerCase().split('@')[1];
+    return !!domain && BLOCKED_EMAIL_DOMAINS.includes(domain);
+  }
+
   function goStep2() {
     const s1 = document.getElementById('step1');
     const inputs = s1.querySelectorAll('[required]');
@@ -2701,6 +2721,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if (!inp.value.trim()) { inp.style.borderColor = '#f100a0'; valid = false; inp.focus(); }
     });
     if (!valid) return;
+
+    // Exige e-mail corporativo — bloqueia Gmail, Yahoo, Hotmail e afins.
+    const emailInput = s1.querySelector('[name="email"]');
+    const emailError = document.getElementById('email-error');
+    if (isPersonalEmailDomain(emailInput.value)) {
+      emailInput.style.borderColor = '#f100a0';
+      if (emailError) emailError.style.display = 'block';
+      emailInput.focus();
+      return;
+    }
+    if (emailError) emailError.style.display = 'none';
     s1.classList.remove('active');
     document.getElementById('step2').classList.add('active');
     document.getElementById('dot1').classList.add('active');
@@ -2930,6 +2961,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div>
             <label class="modal-label">E-mail corporativo <span style="color:#f100a0;">*</span></label>
             <input class="modal-input" type="email" name="email" placeholder="nome@empresa.com.br" required />
+            <p id="email-error" class="text-xs mt-1.5" style="color:#f100a0;display:none;">Use um e-mail corporativo (não usamos Gmail, Yahoo, Hotmail e similares).</p>
           </div>
           <div>
             <label class="modal-label">Telefone / WhatsApp <span style="color:#f100a0;">*</span></label>
